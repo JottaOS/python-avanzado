@@ -1,0 +1,2 @@
+Hacer un formulario para editar la tabla de clientes según el modelo definido en la clase 7, 
+en el código del repositorio. Usar la estructura/patrón mostrado en la clase.
