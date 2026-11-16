@@ -1,0 +1,13 @@
+Hacer las siguientes tareas pesadas:
+
+1-Descargar 25 URLs
+
+2-Calcular el logaritmo natural del cuadrado de una lista de 2 millones de números al azar
+
+3-Hacer 40 solicitudes HTTP
+
+4-Procesar 10 imágenes con 2 filtros de la biblioteca pillow (investigar)
+
+Implementar de manera tradicional (secuencial) y usando una de las herramientas de concurrencia dadas en clase (identificar la más adecuada para cada tarea). Justificar con comentarios en el código la herramienta utilizada y comparar con la biblioteca time el tiempo de ejecución de manera secuencial y con concurrencia. Si usan paralelismo o hilos usar cpu_count para definir el numero máximo de elementos en el pool para que no explote su PC.
+
+Entregar los 4 códigos en un zip (incluir las 10 imágenes a procesar)
