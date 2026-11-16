@@ -1,0 +1,9 @@
+Preparar una app de Flet empaquetada como un .exe de Windows
+
+Poner un ícono personalizado para la app
+
+Que sea una app que gestione la tabla que hicieron en la clase 5, junto con otra tabla nueva relacionada. (Mínimo de 2 vistas)
+
+Usar solo los paquetes sqlalchemy, flet, pyinstaller y pysqlite en un entorno limpio para reducir espacio por debajo de 100 MB
+
+Usar como cadena de conexión "sqlite+pysqlite:///:memory:" para trabajar con datos guardados en memoria, y generar un seed de datos para probar su programa al ejecutar su .exe

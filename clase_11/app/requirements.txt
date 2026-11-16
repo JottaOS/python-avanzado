@@ -1,0 +1,5 @@
+flet==1.0.4
+SQLAlchemy==2.0.52
+
+# pysqlite es el dialecto de SQLAlchemy sobre sqlite3 (incluido en Python).
+# No requiere instalar un paquete adicional.
