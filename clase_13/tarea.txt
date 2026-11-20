@@ -1,0 +1,1 @@
+Preparar un dashboard de Flet con dos pestañas, una con una vista con dos gráficos de seaborn, y la otra con dos gráficos diferentes de seaborn. Usar dos datasets de ejemplo seaborn para los datos, uno para cada pestaña. No es necesaria la concurrencia para la generación de gráficos, ya que los datos son estáticos.
