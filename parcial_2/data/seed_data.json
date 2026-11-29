@@ -1,0 +1,52 @@
+{
+  "empresas": [
+    { "id": 1, "nombre": "La Santaniana", "ruc": "80012345-6" },
+    { "id": 2, "nombre": "NSA (Nuestra Señora de la Asunción)", "ruc": "80098765-4" },
+    { "id": 3, "nombre": "Expreso Guairá", "ruc": "80045678-9" },
+    { "id": 4, "nombre": "NASA Fast", "ruc": "80033221-5" }
+  ],
+  "destinos": [
+    { "id": 1, "nombre": "Terminal de Ómnibus de Ciudad del Este", "ciudad": "Ciudad del Este" },
+    { "id": 2, "nombre": "Terminal de Encarnación", "ciudad": "Encarnación" },
+    { "id": 3, "nombre": "Terminal de Pedro Juan Caballero", "ciudad": "Pedro Juan Caballero" },
+    { "id": 4, "nombre": "Terminal de Concepción", "ciudad": "Concepción" }
+  ],
+  "viajes": [
+    {
+      "id": 1,
+      "numero_viaje": "S-101",
+      "tipo": "SALIDA",
+      "fecha_hora": "2026-11-13 15:30:00",
+      "anden": "12",
+      "empresa_id": 1,
+      "destino_id": 1
+    },
+    {
+      "id": 2,
+      "numero_viaje": "S-102",
+      "tipo": "SALIDA",
+      "fecha_hora": "2026-11-13 18:00:00",
+      "anden": "05",
+      "empresa_id": 2,
+      "destino_id": 2
+    },
+    {
+      "id": 3,
+      "numero_viaje": "L-201",
+      "tipo": "LLEGADA",
+      "fecha_hora": "2026-11-13 16:45:00",
+      "anden": "08",
+      "empresa_id": 3,
+      "destino_id": 3
+    },
+    {
+      "id": 4,
+      "numero_viaje": "L-202",
+      "tipo": "LLEGADA",
+      "fecha_hora": "2026-11-13 21:15:00",
+      "anden": "03",
+      "empresa_id": 4,
+      "destino_id": 4
+    }
+  ]
+}
