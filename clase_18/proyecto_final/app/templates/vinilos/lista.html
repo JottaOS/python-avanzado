@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titulo %}Vinilos{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Vinilos</h1>
+  <a class="btn btn-primary" href="{{ url_for('vinilos.nuevo') }}">Nuevo vinilo</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md">
+    <input class="form-control" name="q" value="{{ filtros.texto_busqueda }}"
+           placeholder="Título, artista o sello" aria-label="Buscar">
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="id_genero" aria-label="Género">
+      <option value="">Todos los géneros</option>
+      {% for g in generos %}
+      <option value="{{ g.id_genero }}" {{ "selected" if g.id_genero == filtros.id_genero }}>{{ g.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="condicion" aria-label="Condición">
+      <option value="">Toda condición</option>
+      {% for c in condiciones %}
+      <option {{ "selected" if c == filtros.condicion }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <input class="form-control" type="number" min="0" name="precio_max" placeholder="Precio máximo"
+           aria-label="Precio máximo" value="{{ filtros.precio_max if filtros.precio_max is not none }}">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary">Buscar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('vinilos.lista') }}">Limpiar</a>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr><th>Título</th><th>Artista</th><th>Género</th><th>Año</th><th>Sello</th><th>Condición</th>
+          <th class="text-end">Precio (Gs.)</th><th class="text-end">Stock</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for v in vinilos %}
+      <tr>
+        <td>{{ v.titulo }}</td>
+        <td>{{ v.artista.nombre }}</td>
+        <td>{{ v.genero.nombre }}</td>
+        <td>{{ v.anio }}</td>
+        <td>{{ v.sello }}</td>
+        <td>{{ v.condicion }}</td>
+        <td class="text-end">{{ v.precio|gs }}</td>
+        <td class="text-end">{{ v.stock }}</td>
+        <td>{{ "Activo" if v.activo else "Inactivo" }}</td>
+        <td class="text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('vinilos.editar', id_vinilo=v.id_vinilo) }}">Editar</a>
+          <form class="d-inline" method="post" action="{{ url_for('vinilos.eliminar', id_vinilo=v.id_vinilo) }}"
+                onsubmit="return confirm('¿Eliminar este vinilo?')">
+            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" class="text-center text-secondary">Sin resultados</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

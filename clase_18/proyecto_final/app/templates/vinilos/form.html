@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+
+{# "vinilo" es un modelo al editar, o un diccionario al crear o corregir errores #}
+<form method="post" class="row g-3">
+  <div class="col-md-8">
+    <label class="form-label" for="titulo">Título</label>
+    <input class="form-control" id="titulo" name="titulo" maxlength="150" value="{{ vinilo.titulo }}" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="anio">Año</label>
+    <input class="form-control" type="number" min="1900" id="anio" name="anio" value="{{ vinilo.anio }}" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="id_artista">Artista</label>
+    <select class="form-select" id="id_artista" name="id_artista" required>
+      <option value="">Seleccioná un artista</option>
+      {% for a in artistas %}
+      <option value="{{ a.id_artista }}" {{ "selected" if a.id_artista|string == vinilo.id_artista|string }}>{{ a.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="id_genero">Género</label>
+    <select class="form-select" id="id_genero" name="id_genero" required>
+      <option value="">Seleccioná un género</option>
+      {% for g in generos %}
+      <option value="{{ g.id_genero }}" {{ "selected" if g.id_genero|string == vinilo.id_genero|string }}>{{ g.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="sello">Sello</label>
+    <input class="form-control" id="sello" name="sello" maxlength="100" value="{{ vinilo.sello }}" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="condicion">Condición</label>
+    <select class="form-select" id="condicion" name="condicion" required>
+      {% for c in condiciones %}
+      <option {{ "selected" if c == vinilo.condicion }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="precio">Precio (Gs.)</label>
+    <input class="form-control" type="number" min="1" id="precio" name="precio" value="{{ vinilo.precio }}" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="stock">Stock</label>
+    <input class="form-control" type="number" min="0" id="stock" name="stock" value="{{ vinilo.stock }}" required>
+  </div>
+  <div class="col-12 form-check ms-2">
+    <input class="form-check-input" type="checkbox" id="activo" name="activo" {{ "checked" if vinilo.activo }}>
+    <label class="form-check-label" for="activo">Activo (disponible para la venta)</label>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('vinilos.lista') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
