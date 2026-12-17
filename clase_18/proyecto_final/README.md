@@ -11,7 +11,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env             # Completar SECRET_KEY y ADMIN_PASSWORD
-python init_db.py                # Crea tablas, usuario inicial y datos de ejemplo
+python crear_tablas.py           # Crea tablas, usuario inicial y datos de ejemplo
 python run.py
 ```
 
@@ -19,17 +19,18 @@ Abrir <http://127.0.0.1:5001> e ingresar con `ADMIN_USERNAME` y `ADMIN_PASSWORD`
 
 Para generar una `SECRET_KEY`: `python -c "import secrets; print(secrets.token_hex(32))"`.
 
-`init_db.py` no modifica tablas existentes. Si cambiás un modelo durante el desarrollo, borrá
-`instance/tienda_vinilos.db` (se pierden los datos) y volvé a ejecutarlo.
+`crear_tablas.py` no modifica tablas existentes. Si cambiás un modelo durante el desarrollo, borrá
+`tienda_vinilos.db` (se pierden los datos) y volvé a ejecutarlo.
 
 ## Arquitectura
 
 | Carpeta | Responsabilidad |
 | --- | --- |
+| `app/main.py` | Aplicación Flask, registro de Blueprints y manejo de errores |
 | `app/routes/` | Blueprints: reciben la petición y eligen la respuesta |
 | `app/templates/` | Presentación con Jinja2 y Bootstrap |
-| `app/services/` | Validaciones, reglas de negocio y transacciones |
-| `app/DAOs/` | Consultas con SQLAlchemy |
+| `app/services/` | Validaciones y reglas de negocio |
+| `app/DAOs/` | Consultas y transacciones con SQLAlchemy |
 | `app/models/` | Entidades y relaciones |
 
 ## Modelo de datos

@@ -1,12 +1,16 @@
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from app.database import db
 from app.models import Genero
 
 
-def listar() -> list[Genero]:
-    return list(db.session.scalars(select(Genero).order_by(Genero.nombre)))
+class GeneroDAO:
+    def __init__(self, db: Session):
+        self.db = db
 
+    def listar(self):
+        stmt = select(Genero).order_by(Genero.nombre)
+        return self.db.execute(stmt).scalars().all()
 
-def obtener(id_genero: int) -> Genero | None:
-    return db.session.get(Genero, id_genero)
+    def obtener(self, id_genero: int):
+        return self.db.get(Genero, id_genero)

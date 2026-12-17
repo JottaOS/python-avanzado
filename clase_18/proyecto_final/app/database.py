@@ -1,20 +1,19 @@
-import sqlite3
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import event
-from sqlalchemy.engine import Engine
-from sqlalchemy.orm import DeclarativeBase
+from app.config import Config
+
+engine = create_engine(Config.DATABASE_URL)
+SessionLocal = sessionmaker(bind=engine)
 
 
 class Base(DeclarativeBase):
     pass
 
 
-db = SQLAlchemy(model_class=Base)
+# SQLite ignora las claves foráneas si no se activan en cada conexión
+if engine.dialect.name == "sqlite":
 
-
-@event.listens_for(Engine, "connect")
-def activar_claves_foraneas(conexion, _registro):
-    """SQLite ignora las claves foráneas si no se activan en cada conexión."""
-    if isinstance(conexion, sqlite3.Connection):
+    @event.listens_for(engine, "connect")
+    def activar_claves_foraneas(conexion, _registro):
         conexion.execute("PRAGMA foreign_keys=ON")

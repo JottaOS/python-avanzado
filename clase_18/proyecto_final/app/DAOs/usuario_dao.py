@@ -1,12 +1,16 @@
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from app.database import db
 from app.models import Usuario
 
 
-def obtener(id_usuario: int) -> Usuario | None:
-    return db.session.get(Usuario, id_usuario)
+class UsuarioDAO:
+    def __init__(self, db: Session):
+        self.db = db
 
+    def obtener(self, id_usuario: int):
+        return self.db.get(Usuario, id_usuario)
 
-def obtener_por_username(username: str) -> Usuario | None:
-    return db.session.scalar(select(Usuario).where(Usuario.username == username))
+    def obtener_por_username(self, username: str):
+        stmt = select(Usuario).where(Usuario.username == username)
+        return self.db.execute(stmt).scalar_one_or_none()

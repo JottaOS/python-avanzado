@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="mb-4">Sistema de gestión de vinilos</h1>
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <a class="btn btn-primary w-100 py-4" href="{{ url_for('vinilos.lista') }}">Vinilos</a>
+  </div>
+</div>
+{% endblock %}

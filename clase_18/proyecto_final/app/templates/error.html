@@ -1,9 +1,7 @@
 {% extends "base.html" %}
-{% block titulo %}Error {{ codigo }}{% endblock %}
+{% block titulo %}Error{% endblock %}
 {% block contenido %}
-<div class="text-center py-5">
-  <h1>Error {{ codigo }}</h1>
-  <p>{{ mensaje }}</p>
-  <a class="btn btn-primary" href="{{ url_for('inicio.index') }}">Volver al inicio</a>
-</div>
+<h1>Error</h1>
+<p>{{ mensaje }}</p>
+<a class="btn btn-primary" href="{{ url_for('index.inicio') }}">Volver al inicio</a>
 {% endblock %}

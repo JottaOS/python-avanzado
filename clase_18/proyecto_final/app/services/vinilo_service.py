@@ -1,79 +1,137 @@
-from datetime import datetime
+from datetime import date
+from decimal import Decimal
 
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
-from app.DAOs import artista_dao, genero_dao, vinilo_dao
-from app.database import db
-from app.excepciones import ErrorValidacion, NoEncontrado
-from app.models import Artista, Genero, Vinilo
-from app.models.vinilo import CONDICIONES
-from app.services.validaciones import entero, texto
+from app.DAOs.artista_dao import ArtistaDAO
+from app.DAOs.genero_dao import GeneroDAO
+from app.DAOs.vinilo_dao import ViniloDAO
+from app.database import SessionLocal
+from app.models import Vinilo
 
-ID_MAXIMO = 2_147_483_647
-
-
-def _validar(datos: dict) -> dict:
-    valores = {
-        "titulo": texto(datos, "titulo", "título", 150),
-        "sello": texto(datos, "sello", "sello", 100),
-        "anio": entero(datos, "anio", "año", 1900, datetime.now().astimezone().year),
-        "precio": entero(datos, "precio", "precio", 1, 100_000_000),
-        "stock": entero(datos, "stock", "stock", 0, 100_000),
-        "id_artista": entero(datos, "id_artista", "artista", 1, ID_MAXIMO),
-        "id_genero": entero(datos, "id_genero", "género", 1, ID_MAXIMO),
-        "condicion": datos.get("condicion", ""),
-        "activo": bool(datos.get("activo")),
-    }
-    if valores["condicion"] not in CONDICIONES:
-        raise ErrorValidacion("Seleccioná una condición válida.")
-    if artista_dao.obtener(valores["id_artista"]) is None:
-        raise ErrorValidacion("El artista seleccionado no existe.")
-    if genero_dao.obtener(valores["id_genero"]) is None:
-        raise ErrorValidacion("El género seleccionado no existe.")
-    return valores
+CONDICIONES = ("Nuevo", "Usado")
+ENTERO_MAXIMO = 2_147_483_647
 
 
-def listar(
-    texto_busqueda: str = "",
-    id_genero: int | None = None,
-    condicion: str = "",
-    precio_max: int | None = None,
-) -> list[Vinilo]:
-    return vinilo_dao.listar(texto_busqueda.strip(), id_genero, condicion, precio_max)
-
-
-def obtener(id_vinilo: int) -> Vinilo:
-    vinilo = vinilo_dao.obtener(id_vinilo)
-    if vinilo is None:
-        raise NoEncontrado("Vinilo no encontrado.")
-    return vinilo
-
-
-def crear(datos: dict) -> Vinilo:
-    vinilo = Vinilo(**_validar(datos))
-    vinilo_dao.agregar(vinilo)
-    db.session.commit()
-    return vinilo
-
-
-def editar(id_vinilo: int, datos: dict) -> Vinilo:
-    vinilo = obtener(id_vinilo)
-    for campo, valor in _validar(datos).items():
-        setattr(vinilo, campo, valor)
-    db.session.commit()
-    return vinilo
-
-
-def eliminar(id_vinilo: int) -> None:
-    vinilo_dao.eliminar(obtener(id_vinilo))
+def _entero(valor, nombre: str) -> int:
     try:
-        db.session.commit()
-    except IntegrityError:
-        db.session.rollback()
-        raise ErrorValidacion(
-            "No se puede eliminar: el vinilo tiene ventas. Podés marcarlo como inactivo."
-        ) from None
+        numero = int(valor)
+    except ValueError:
+        raise ValueError(f"El campo {nombre} debe ser un número entero.") from None
+    if numero > ENTERO_MAXIMO:
+        raise ValueError(f"El campo {nombre} es demasiado grande.")
+    return numero
 
 
-def opciones_formulario() -> tuple[list[Artista], list[Genero]]:
-    return artista_dao.listar(), genero_dao.listar()
+class ViniloService:
+    # -----------------------------
+    # VALIDACIONES DE NEGOCIO
+    # -----------------------------
+    def validar_datos(self, db: Session, datos: dict) -> dict:
+        campos = {
+            "titulo": "título",
+            "id_artista": "artista",
+            "id_genero": "género",
+            "anio": "año",
+            "sello": "sello",
+            "precio_venta": "precio de venta",
+            "stock": "stock",
+        }
+        faltantes = [
+            nombre for campo, nombre in campos.items() if not datos[campo].strip()
+        ]
+        if faltantes:
+            raise ValueError(
+                f"Complete los campos obligatorios: {', '.join(faltantes)}."
+            )
+
+        id_artista = _entero(datos["id_artista"], "artista")
+        id_genero = _entero(datos["id_genero"], "género")
+        anio = _entero(datos["anio"], "año")
+        precio_venta = _entero(datos["precio_venta"], "precio de venta")
+        stock = _entero(datos["stock"], "stock")
+
+        if not 1900 <= anio <= date.today().year:  # noqa: DTZ011
+            raise ValueError("El año debe estar entre 1900 y el año actual.")
+        if precio_venta <= 0:
+            raise ValueError("El precio de venta debe ser mayor que cero.")
+        if stock < 0:
+            raise ValueError("El stock no puede ser negativo.")
+        if datos["condicion"] not in CONDICIONES:
+            raise ValueError("Seleccione una condición válida.")
+        if ArtistaDAO(db).obtener(id_artista) is None:
+            raise ValueError("Seleccione un artista válido.")
+        if GeneroDAO(db).obtener(id_genero) is None:
+            raise ValueError("Seleccione un género válido.")
+
+        return {
+            "titulo": datos["titulo"].strip(),
+            "id_artista": id_artista,
+            "id_genero": id_genero,
+            "anio": anio,
+            "sello": datos["sello"].strip(),
+            "condicion": datos["condicion"],
+            "precio_venta": Decimal(precio_venta),
+            "stock": stock,
+            "estado": datos["estado"],
+        }
+
+    # -----------------------------
+    # CREAR VINILO
+    # -----------------------------
+    def crear_vinilo(self, datos: dict):
+        with SessionLocal() as db:
+            vinilo = Vinilo(**self.validar_datos(db, datos))
+            return ViniloDAO(db).crear(vinilo)
+
+    # -----------------------------
+    # EDITAR VINILO
+    # -----------------------------
+    def editar_vinilo(self, id_vinilo: int, datos: dict):
+        with SessionLocal() as db:
+            dao = ViniloDAO(db)
+            vinilo = dao.obtener(id_vinilo)
+            if not vinilo:
+                raise ValueError("Vinilo no encontrado.")
+            for campo, valor in self.validar_datos(db, datos).items():
+                setattr(vinilo, campo, valor)
+            return dao.editar(vinilo)
+
+    # -----------------------------
+    # BÚSQUEDA
+    # -----------------------------
+    def buscar(
+        self,
+        texto: str = "",
+        id_genero: int | None = None,
+        condicion: str = "",
+        precio_max: int | None = None,
+    ):
+        with SessionLocal() as db:
+            return ViniloDAO(db).listar(texto, id_genero, condicion, precio_max)
+
+    def obtener(self, id_vinilo: int):
+        with SessionLocal() as db:
+            return ViniloDAO(db).obtener(id_vinilo)
+
+    def obtener_opciones(self):
+        with SessionLocal() as db:
+            return ArtistaDAO(db).listar(), GeneroDAO(db).listar()
+
+    # -----------------------------
+    # ELIMINAR VINILO
+    # -----------------------------
+    def eliminar_vinilo(self, id_vinilo: int):
+        with SessionLocal() as db:
+            dao = ViniloDAO(db)
+            vinilo = dao.obtener(id_vinilo)
+            if not vinilo:
+                raise ValueError("Vinilo no encontrado.")
+            try:
+                return dao.eliminar(vinilo)
+            except IntegrityError:
+                raise ValueError(
+                    "No se puede eliminar: el vinilo tiene ventas. "
+                    "Puede marcarlo como inactivo."
+                ) from None

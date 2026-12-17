@@ -16,7 +16,7 @@
   <div class="col-md-6">
     <label class="form-label" for="id_artista">Artista</label>
     <select class="form-select" id="id_artista" name="id_artista" required>
-      <option value="">Seleccioná un artista</option>
+      <option value="">Seleccione un artista</option>
       {% for a in artistas %}
       <option value="{{ a.id_artista }}" {{ "selected" if a.id_artista|string == vinilo.id_artista|string }}>{{ a.nombre }}</option>
       {% endfor %}
@@ -25,7 +25,7 @@
   <div class="col-md-6">
     <label class="form-label" for="id_genero">Género</label>
     <select class="form-select" id="id_genero" name="id_genero" required>
-      <option value="">Seleccioná un género</option>
+      <option value="">Seleccione un género</option>
       {% for g in generos %}
       <option value="{{ g.id_genero }}" {{ "selected" if g.id_genero|string == vinilo.id_genero|string }}>{{ g.nombre }}</option>
       {% endfor %}
@@ -44,16 +44,16 @@
     </select>
   </div>
   <div class="col-md-6">
-    <label class="form-label" for="precio">Precio (Gs.)</label>
-    <input class="form-control" type="number" min="1" id="precio" name="precio" value="{{ vinilo.precio }}" required>
+    <label class="form-label" for="precio_venta">Precio de venta (Gs.)</label>
+    <input class="form-control" type="number" min="1" id="precio_venta" name="precio_venta" value="{{ vinilo.precio_venta }}" required>
   </div>
   <div class="col-md-6">
     <label class="form-label" for="stock">Stock</label>
     <input class="form-control" type="number" min="0" id="stock" name="stock" value="{{ vinilo.stock }}" required>
   </div>
   <div class="col-12 form-check ms-2">
-    <input class="form-check-input" type="checkbox" id="activo" name="activo" {{ "checked" if vinilo.activo }}>
-    <label class="form-check-label" for="activo">Activo (disponible para la venta)</label>
+    <input class="form-check-input" type="checkbox" id="estado" name="estado" {{ "checked" if vinilo.estado }}>
+    <label class="form-check-label" for="estado">Vinilo activo</label>
   </div>
   <div class="col-12">
     <button class="btn btn-primary">Guardar</button>

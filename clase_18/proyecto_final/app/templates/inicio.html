@@ -1,6 +1,0 @@
-{% extends "base.html" %}
-{% block contenido %}
-<h1 class="h3">Hola, {{ session.username }}</h1>
-<p>Gestioná el catálogo de la tienda.</p>
-<a class="btn btn-primary" href="{{ url_for('vinilos.lista') }}">Ver vinilos</a>
-{% endblock %}
