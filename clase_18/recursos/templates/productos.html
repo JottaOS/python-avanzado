@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block contenido %}
+    <!--Lista de productos, con botones de editar y eliminar-->
+    <div class="container mt-5">
+        <h1>Productos</h1>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Precio</th>
+                    <th>Cantidad</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td>{{ producto.id }}</td>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.descripcion }}</td>
+                    <td>{{ producto.precio }}</td>
+                    <td>{{ producto.cantidad }}</td>
+                    <td>
+                        <a href="{{ url_for('routes.editar_producto', id=producto.id) }}" class="btn btn-warning">Editar</a>
+                        <form action="{{ url_for('routes.eliminar_producto', id=producto.id) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
