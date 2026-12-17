@@ -1,0 +1,5 @@
+Hacer un catálogo similar al mostrado en clase, pero para computadoras armadas, con un nombre descriptivo, cpu, ram, almacenamiento, 
+placa de video, placa madre, precio y disponibilidad. 
+Usar una variable de entorno con el nombre de su tienda de informática para el título y el header. 
+También poner imágenes de las PC con las tarjetas y que hayan al menos 4 PC en la lista.
+

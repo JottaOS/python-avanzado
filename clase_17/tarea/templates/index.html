@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio - {{ config.APP_NAME }}{% endblock %}
+
+{% block contenido %}
+<h1 class="mb-4">Catálogo de PCs - {{ config.APP_NAME }}</h1>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for pc in computadoras %}
+    <div class="col">
+        <div class="card h-100">
+            <img src="{{ pc.imagen }}" class="card-img-top" alt="{{ pc.nombre }}" style="height: 200px; object-fit: cover;">
+            <div class="card-body d-flex flex-column">
+                <h2 class="card-title h5">{{ pc.nombre }}</h2>
+                <p class="card-text mb-1"><strong>CPU:</strong> {{ pc.cpu }}</p>
+                <p class="card-text mb-1"><strong>GPU:</strong> {{ pc.placa_video }}</p>
+                <p class="card-text"><strong>Precio:</strong> Gs. {{ "{:,}".format(pc.precio).replace(",", ".") }}</p>
+                <p>
+                {% if pc.disponible %}
+                <span class="badge bg-success">Disponible</span>
+                {% else %}
+                <span class="badge bg-secondary">No disponible</span>
+                {% endif %}
+                </p>
+                <a href="{{ url_for('pc', pc_id=pc.id) }}" class="btn btn-primary mt-auto align-self-start">
+                    Ver detalles
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

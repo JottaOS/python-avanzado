@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}{{ pc.nombre }} - {{ config.APP_NAME }}{% endblock %}
+
+{% block contenido %}
+<div class="card mb-4">
+    <img src="{{ pc.imagen }}" class="card-img-top" alt="{{ pc.nombre }}" style="max-height: 400px; object-fit: cover;">
+    <div class="card-body">
+        <h1>{{ pc.nombre }}</h1>
+        <p><strong>CPU:</strong> {{ pc.cpu }}</p>
+        <p><strong>RAM:</strong> {{ pc.ram }}</p>
+        <p><strong>Almacenamiento:</strong> {{ pc.almacenamiento }}</p>
+        <p><strong>Placa de video:</strong> {{ pc.placa_video }}</p>
+        <p><strong>Placa madre:</strong> {{ pc.placa_madre }}</p>
+        <p><strong>Precio:</strong> Gs. {{ "{:,}".format(pc.precio).replace(",", ".") }}</p>
+        <p>
+        {% if pc.disponible %}
+        <span class="badge bg-success">Disponible</span>
+        {% else %}
+        <span class="badge bg-secondary">No disponible</span>
+        {% endif %}
+        </p>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Volver al catálogo</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="container mt-4">
+    <h1>Página no encontrada</h1>
+    <p>Lo sentimos, la página que buscas no existe.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Volver al catálogo</a>
+</div>
+{% endblock %}
