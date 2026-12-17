@@ -1,0 +1,4 @@
+flet==1.0.5
+flet-cli==1.0.5
+requests==2.34.2
+pillow==12.3.0

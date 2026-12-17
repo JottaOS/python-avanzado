@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Productos{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Productos</h1>
+  <a class="btn btn-primary" href="{{ url_for('productos.nuevo') }}">Nuevo producto</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Buscar por código o descripción">
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Buscar</button></div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr><th>ID</th><th>Código</th><th>Descripción</th><th class="text-end">Compra</th>
+          <th class="text-end">Venta</th><th class="text-end">Stock</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in productos %}
+      <tr>
+        <td>{{ p.id_producto }}</td>
+        <td>{{ p.codigo }}</td>
+        <td>{{ p.descripcion }}</td>
+        <td class="text-end">{{ p.precio_compra|gs }}</td>
+        <td class="text-end">{{ p.precio_venta|gs }}</td>
+        <td class="text-end">{{ p.stock }}</td>
+        <td>{{ "Activo" if p.estado else "Inactivo" }}</td>
+        <td class="text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('productos.editar', id_producto=p.id_producto) }}">Editar</a>
+          <form class="d-inline" method="post" action="{{ url_for('productos.eliminar', id_producto=p.id_producto) }}"
+                onsubmit="return confirm('¿Eliminar este producto?')">
+            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center text-secondary">Sin resultados</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

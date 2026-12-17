@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+
+<form method="post" class="row g-3">
+  <div class="col-12 col-md-6">
+    <label class="form-label">Nombre completo</label>
+    <input class="form-control" name="nombre_completo" value="{{ cliente.nombre_completo }}">
+  </div>
+  <div class="col-12 col-md-6">
+    <label class="form-label">Documento</label>
+    <input class="form-control" name="documento" value="{{ cliente.documento }}">
+  </div>
+  <div class="col-12 col-md-6">
+    <label class="form-label">Email</label>
+    <input class="form-control" type="email" name="email" value="{{ cliente.email }}">
+  </div>
+  <div class="col-12 col-md-6">
+    <label class="form-label">Teléfono</label>
+    <input class="form-control" name="telefono" value="{{ cliente.telefono }}">
+  </div>
+  <div class="col-12">
+    <label class="form-label">Dirección</label>
+    <input class="form-control" name="direccion" value="{{ cliente.direccion }}">
+  </div>
+  <div class="col-12">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="estado" id="estado" {{ "checked" if cliente.estado }}>
+      <label class="form-check-label" for="estado">Cliente activo</label>
+    </div>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('clientes.lista') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

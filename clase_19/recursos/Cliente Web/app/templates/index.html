@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="mb-4">Sistema de gestión de ventas</h1>
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <a class="btn btn-primary w-100 py-4" href="{{ url_for('ventas.lista') }}">Ventas</a>
+  </div>
+  <div class="col-12 col-md-4">
+    <a class="btn btn-success w-100 py-4" href="{{ url_for('productos.lista') }}">Productos</a>
+  </div>
+  <div class="col-12 col-md-4">
+    <a class="btn btn-info w-100 py-4" href="{{ url_for('clientes.lista') }}">Clientes</a>
+  </div>
+</div>
+{% endblock %}

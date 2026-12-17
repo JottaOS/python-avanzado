@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+
+<form method="post" class="row g-3">
+  <div class="col-12 col-md-4">
+    <label class="form-label">Código</label>
+    <input class="form-control" name="codigo" value="{{ producto.codigo }}">
+  </div>
+  <div class="col-12 col-md-8">
+    <label class="form-label">Descripción</label>
+    <input class="form-control" name="descripcion" value="{{ producto.descripcion }}">
+  </div>
+  <div class="col-12 col-md-4">
+    <label class="form-label">Precio de compra</label>
+    <input class="form-control" type="number" min="0" name="precio_compra" value="{{ producto.precio_compra }}">
+  </div>
+  <div class="col-12 col-md-4">
+    <label class="form-label">Precio de venta</label>
+    <input class="form-control" type="number" min="0" name="precio_venta" value="{{ producto.precio_venta }}">
+  </div>
+  <div class="col-12 col-md-4">
+    <label class="form-label">Stock</label>
+    <input class="form-control" type="number" min="0" name="stock" value="{{ producto.stock }}">
+  </div>
+  <div class="col-12">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="estado" id="estado" {{ "checked" if producto.estado }}>
+      <label class="form-check-label" for="estado">Producto activo</label>
+    </div>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('productos.lista') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

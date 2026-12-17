@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Venta {{ venta.id_venta }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Venta N° {{ venta.id_venta }}</h1>
+
+<div class="row mb-3">
+  <div class="col-12 col-md-4"><strong>Cliente:</strong> {{ venta.cliente }}</div>
+  <div class="col-12 col-md-4"><strong>Documento:</strong> {{ venta.documento }}</div>
+  <div class="col-12 col-md-4"><strong>Fecha:</strong> {{ venta.fecha_venta }}</div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Precio</th>
+          <th class="text-end">Subtotal</th><th class="text-end">IVA</th></tr>
+    </thead>
+    <tbody>
+      {% for d in venta.detalles %}
+      <tr>
+        <td>{{ d.producto }}</td>
+        <td class="text-end">{{ d.cantidad }}</td>
+        <td class="text-end">{{ d.precio_unitario|gs }}</td>
+        <td class="text-end">{{ d.subtotal|gs }}</td>
+        <td class="text-end">{{ d.iva|gs }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th colspan="3" class="text-end">Subtotal</th><th class="text-end">{{ venta.subtotal|gs }}</th><td></td></tr>
+      <tr><th colspan="3" class="text-end">IVA</th><th class="text-end">{{ venta.iva|gs }}</th><td></td></tr>
+      <tr><th colspan="3" class="text-end">Total</th><th class="text-end">{{ venta.total|gs }}</th><td></td></tr>
+    </tfoot>
+  </table>
+</div>
+
+<a class="btn btn-outline-secondary" href="{{ url_for('ventas.lista') }}">Volver</a>
+{% endblock %}
