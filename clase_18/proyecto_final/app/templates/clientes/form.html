@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+
+{# "cliente" es un modelo al editar, o un diccionario al crear o corregir errores #}
+<form method="post" class="row g-3">
+  <div class="col-md-8">
+    <label class="form-label" for="nombre_completo">Nombre completo</label>
+    <input class="form-control" id="nombre_completo" name="nombre_completo" maxlength="200"
+           value="{{ cliente.nombre_completo }}" required autofocus>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="documento">Documento</label>
+    <input class="form-control" id="documento" name="documento" maxlength="50" value="{{ cliente.documento }}" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="email">Email</label>
+    <input class="form-control" type="email" id="email" name="email" maxlength="100" value="{{ cliente.email }}" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="telefono">Teléfono</label>
+    <input class="form-control" type="tel" id="telefono" name="telefono" maxlength="20"
+           pattern="\+?[0-9 \-]{6,20}" value="{{ cliente.telefono }}" required>
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="direccion">Dirección</label>
+    <input class="form-control" id="direccion" name="direccion" maxlength="200" value="{{ cliente.direccion }}" required>
+  </div>
+  <div class="col-12 form-check ms-2">
+    <input class="form-check-input" type="checkbox" id="estado" name="estado" {{ "checked" if cliente.estado }}>
+    <label class="form-check-label" for="estado">Cliente activo</label>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('clientes.lista') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -10,6 +10,7 @@
         <li class="nav-item"><a class="nav-link" href="{{ url_for('vinilos.lista') }}">Vinilos</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ url_for('artistas.lista') }}">Artistas</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ url_for('generos.lista') }}">Géneros</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('clientes.lista') }}">Clientes</a></li>
       </ul>
       <form class="d-flex align-items-center gap-2" method="post" action="{{ url_for('auth.logout') }}">
         <span class="navbar-text">{{ session.username }}</span>
