@@ -2,7 +2,7 @@ from flask import Flask, render_template
 from sqlalchemy.exc import OperationalError
 
 from app.config import Config
-from app.routes import artistas, auth, clientes, generos, index, vinilos
+from app.routes import artistas, auth, clientes, generos, index, ventas, vinilos
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -10,7 +10,7 @@ app.config.from_object(Config)
 # Todas las rutas exigen sesión iniciada, salvo las públicas de auth.py
 app.before_request(auth.exigir_login)
 
-for modulo in (auth, index, vinilos, artistas, generos, clientes):
+for modulo in (auth, index, vinilos, artistas, generos, clientes, ventas):
     app.register_blueprint(modulo.bp)
 
 

@@ -40,6 +40,17 @@ class ViniloDAO:
         stmt = stmt.order_by(Artista.nombre, Vinilo.anio)
         return self.db.execute(stmt).scalars().all()
 
+    def listar_disponibles(self):
+        """Vinilos que se pueden vender: activos y con stock."""
+        stmt = (
+            select(Vinilo)
+            .join(Artista, Vinilo.id_artista == Artista.id_artista)
+            .options(joinedload(Vinilo.artista))
+            .where(Vinilo.estado.is_(True), Vinilo.stock > 0)
+            .order_by(Artista.nombre, Vinilo.titulo)
+        )
+        return self.db.execute(stmt).scalars().all()
+
     def crear(self, vinilo: Vinilo):
         self.db.add(vinilo)
         self.db.commit()

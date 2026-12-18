@@ -38,6 +38,7 @@
         <td>{{ cl.fecha_registro.strftime("%d/%m/%Y") }}</td>
         <td>{{ "Activo" if cl.estado else "Inactivo" }}</td>
         <td class="text-nowrap text-end">
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('ventas.lista', id_cliente=cl.id_cliente) }}">Ventas</a>
           <a class="btn btn-sm btn-outline-primary" href="{{ url_for('clientes.editar', id_cliente=cl.id_cliente) }}">Editar</a>
           <form class="d-inline" method="post" action="{{ url_for('clientes.eliminar', id_cliente=cl.id_cliente) }}"
                 onsubmit="return confirm('¿Eliminar este cliente?')">
