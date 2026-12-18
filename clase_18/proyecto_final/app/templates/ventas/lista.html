@@ -26,8 +26,7 @@
 <div class="table-responsive">
   <table class="table table-striped align-middle">
     <thead>
-      <tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Documento</th><th>Vendedor</th>
-          <th class="text-end">Total (Gs.)</th><th></th></tr>
+      <tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Documento</th><th>Vendedor</th><th class="text-end">Total</th><th></th></tr>
     </thead>
     <tbody>
       {% for v in ventas %}
@@ -39,7 +38,7 @@
         <td>{{ v.usuario.username }}</td>
         <td class="text-end">{{ v.total|gs }}</td>
         <td class="text-end">
-          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('ventas.detalle', id_venta=v.id_venta) }}">Ver detalle</a>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('ventas.detalle', id_venta=v.id_venta) }}">Ver</a>
         </td>
       </tr>
       {% else %}

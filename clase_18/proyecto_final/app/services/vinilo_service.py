@@ -9,9 +9,19 @@ from app.DAOs.genero_dao import GeneroDAO
 from app.DAOs.vinilo_dao import ViniloDAO
 from app.database import SessionLocal
 from app.models import Vinilo
-from app.services.validaciones import entero
 
 CONDICIONES = ("Nuevo", "Usado")
+ENTERO_MAXIMO = 2_147_483_647
+
+
+def _entero(valor, nombre: str) -> int:
+    try:
+        numero = int(valor)
+    except ValueError:
+        raise ValueError(f"El campo {nombre} debe ser un número entero.") from None
+    if numero > ENTERO_MAXIMO:
+        raise ValueError(f"El campo {nombre} es demasiado grande.")
+    return numero
 
 
 class ViniloService:
@@ -36,11 +46,11 @@ class ViniloService:
                 f"Complete los campos obligatorios: {', '.join(faltantes)}."
             )
 
-        id_artista = entero(datos["id_artista"], "artista")
-        id_genero = entero(datos["id_genero"], "género")
-        anio = entero(datos["anio"], "año")
-        precio_venta = entero(datos["precio_venta"], "precio de venta")
-        stock = entero(datos["stock"], "stock")
+        id_artista = _entero(datos["id_artista"], "artista")
+        id_genero = _entero(datos["id_genero"], "género")
+        anio = _entero(datos["anio"], "año")
+        precio_venta = _entero(datos["precio_venta"], "precio de venta")
+        stock = _entero(datos["stock"], "stock")
 
         if not 1900 <= anio <= date.today().year:  # noqa: DTZ011
             raise ValueError("El año debe estar entre 1900 y el año actual.")

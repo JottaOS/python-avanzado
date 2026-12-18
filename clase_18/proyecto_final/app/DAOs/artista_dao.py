@@ -13,7 +13,6 @@ class ArtistaDAO:
         return self.db.execute(stmt).scalars().all()
 
     def listar_con_cantidad(self, filtro: str = ""):
-        """Devuelve tuplas (artista, cantidad de vinilos)."""
         stmt = (
             select(Artista, func.count(Vinilo.id_vinilo))
             .outerjoin(Vinilo, Vinilo.id_artista == Artista.id_artista)
@@ -34,10 +33,6 @@ class ArtistaDAO:
     def obtener_por_nombre(self, nombre: str):
         stmt = select(Artista).where(func.lower(Artista.nombre) == nombre.lower())
         return self.db.execute(stmt).scalar_one_or_none()
-
-    def contar_vinilos(self, id_artista: int) -> int:
-        stmt = select(func.count()).where(Vinilo.id_artista == id_artista)
-        return self.db.execute(stmt).scalar_one()
 
     def crear(self, artista: Artista):
         self.db.add(artista)

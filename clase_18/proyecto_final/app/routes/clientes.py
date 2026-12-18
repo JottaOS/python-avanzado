@@ -5,7 +5,6 @@ from app.services.cliente_service import ClienteService
 bp = Blueprint("clientes", __name__, url_prefix="/clientes")
 cliente_service = ClienteService()
 
-# Valor del filtro en la URL -> valor de la columna estado
 ESTADOS = {"activos": True, "inactivos": False}
 
 

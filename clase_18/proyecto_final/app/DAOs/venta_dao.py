@@ -10,7 +10,7 @@ class VentaDAO:
     def __init__(self, db: Session):
         self.db = db
 
-    def listar(
+    def listar_con_cliente(
         self,
         filtro: str = "",
         id_cliente: int | None = None,
@@ -41,14 +41,12 @@ class VentaDAO:
         return self.db.execute(stmt).scalars().all()
 
     def resumen_del_dia(self, fecha: date):
-        """Devuelve (cantidad de ventas, total vendido) de una fecha."""
         stmt = select(func.count(), func.coalesce(func.sum(Venta.total), 0)).where(
             Venta.fecha_venta == fecha
         )
         return self.db.execute(stmt).one()
 
     def obtener_con_detalles(self, id_venta: int):
-        # Carga todo lo que muestra el detalle antes de que se cierre la sesión
         stmt = (
             select(Venta)
             .where(Venta.id_venta == id_venta)
@@ -61,16 +59,3 @@ class VentaDAO:
             )
         )
         return self.db.execute(stmt).scalar_one_or_none()
-
-    def obtener_vinilos_para_venta(self, ids: list[int]) -> dict[int, Vinilo]:
-        # FOR UPDATE bloquea las filas hasta el commit para que dos ventas
-        # simultáneas no descuenten el mismo stock (SQLite lo ignora)
-        stmt = select(Vinilo).where(Vinilo.id_vinilo.in_(ids)).with_for_update()
-        return {v.id_vinilo: v for v in self.db.execute(stmt).scalars()}
-
-    def guardar(self, venta: Venta):
-        """Guarda la venta, sus detalles y el stock modificado en un solo commit."""
-        self.db.add(venta)
-        self.db.commit()
-        self.db.refresh(venta)
-        return venta

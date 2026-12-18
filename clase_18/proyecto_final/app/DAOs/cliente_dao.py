@@ -1,7 +1,7 @@
-from sqlalchemy import func, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.models import Cliente, Venta
+from app.models import Cliente
 
 
 class ClienteDAO:
@@ -31,10 +31,6 @@ class ClienteDAO:
     def obtener_por_documento(self, documento: str):
         stmt = select(Cliente).where(Cliente.documento == documento)
         return self.db.execute(stmt).scalar_one_or_none()
-
-    def contar_ventas(self, id_cliente: int) -> int:
-        stmt = select(func.count()).where(Venta.id_cliente == id_cliente)
-        return self.db.execute(stmt).scalar_one()
 
     def crear(self, cliente: Cliente):
         self.db.add(cliente)

@@ -19,9 +19,6 @@ Abrir <http://127.0.0.1:5001> e ingresar con `ADMIN_USERNAME` y `ADMIN_PASSWORD`
 
 Para generar una `SECRET_KEY`: `python -c "import secrets; print(secrets.token_hex(32))"`.
 
-`crear_tablas.py` no modifica tablas existentes. Si cambiás un modelo durante el desarrollo, borrá
-`tienda_vinilos.db` (se pierden los datos) y volvé a ejecutarlo.
-
 ## Arquitectura
 
 | Carpeta | Responsabilidad |
@@ -54,7 +51,8 @@ erDiagram
 
 ### Reglas de negocio
 
-- Los precios incluyen IVA 10 %: el IVA de cada línea es `(subtotal − descuento) / 11`.
+- Los precios incluyen IVA 10 %.
+- Si un vinilo se carga en más de una línea, se suman sus cantidades y descuentos.
 - El descuento se carga en guaraníes por línea y no puede superar el subtotal de la línea.
 - Solo se venden vinilos activos, a clientes activos y sin superar el stock. La venta y el
   descuento de stock se guardan en una única transacción: si algo falla, no se guarda nada.

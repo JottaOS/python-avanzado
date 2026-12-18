@@ -80,28 +80,25 @@ def cargar_datos_ejemplo(db):
 
 
 def cargar_ventas_ejemplo():
-    """Registra ventas con el mismo servicio que usa la web (descuenta stock)."""
     with SessionLocal() as db:
         if db.scalars(select(Venta)).first():
             return
         usuario = db.scalars(select(Usuario)).first()
-        ana = db.scalars(select(Cliente).where(Cliente.documento == "1234567")).first()
+        cliente = db.scalars(
+            select(Cliente).where(Cliente.documento == "1234567")
+        ).first()
         vinilos = {v.titulo: v.id_vinilo for v in db.scalars(select(Vinilo))}
-    if not ana or "Kind of Blue" not in vinilos:
-        return
-    VentaService().registrar_venta(
+    VentaService().crear_venta(
+        cliente.id_cliente,
         usuario.id_usuario,
-        {
-            "id_cliente": ana.id_cliente,
-            "items": [
-                {"id_vinilo": vinilos["The Dark Side of the Moon"], "cantidad": 1},
-                {
-                    "id_vinilo": vinilos["Kind of Blue"],
-                    "cantidad": 1,
-                    "descuento": 20000,
-                },
-            ],
-        },
+        [
+            {
+                "id_vinilo": vinilos["The Dark Side of the Moon"],
+                "cantidad": 1,
+                "descuento": 0,
+            },
+            {"id_vinilo": vinilos["Kind of Blue"], "cantidad": 1, "descuento": 20000},
+        ],
     )
 
 

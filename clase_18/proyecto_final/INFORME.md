@@ -24,19 +24,17 @@ tienda.
 - Registrar ventas con varios vinilos, descontando el stock automáticamente y calculando
   descuentos, IVA y totales.
 - Permitir localizar registros mediante búsquedas y filtros.
-- Impedir operaciones que dejen los datos inconsistentes (stock negativo, borrar registros en uso,
-  datos duplicados o inválidos).
 
 ## 3. Funcionalidades
 
 | Módulo | Funcionalidades |
 | --- | --- |
-| Autenticación | Inicio y cierre de sesión. Un `before_request` redirige al login cualquier página sin sesión. Contraseñas con hash de Werkzeug. |
+| Autenticación | Inicio y cierre de sesión. |
 | Inicio | Accesos a cada módulo, cantidad y total de ventas del día, vinilos activos con stock bajo. |
-| Vinilos | CRUD. Búsqueda por título, artista o sello; filtros por género, condición y precio máximo. Estado activo/inactivo. |
-| Artistas | CRUD. Búsqueda por nombre o país. Muestra cuántos vinilos tiene cada uno. Nombre único. |
-| Géneros | CRUD. Búsqueda por nombre. Muestra cuántos vinilos tiene cada uno. Nombre único. |
-| Clientes | CRUD. Búsqueda por nombre, documento o email; filtro por estado. Documento único, validación de email y teléfono. Acceso directo a sus ventas. |
+| Vinilos | CRUD |
+| Artistas | CRUD |
+| Géneros | CRUD |
+| Clientes | CRUD |
 | Ventas | Registro con varios ítems (filas dinámicas con JavaScript y total estimado en pantalla). Listado con búsqueda por cliente y rango de fechas. Detalle con líneas y totales. |
 
 ### Reglas de negocio
@@ -45,10 +43,10 @@ tienda.
   venta se descuenta el stock de cada vinilo.
 - **Transacción única:** la venta, sus detalles y la actualización de stock se guardan en un solo
   `commit`. Si cualquier validación falla, la sesión se cierra sin guardar nada.
-- **Precios e IVA:** los precios incluyen IVA 10 %. Por cada línea:
-  `subtotal = precio × cantidad`, `total = subtotal − descuento`, `IVA = total / 11`. La cabecera
-  de la venta suma los valores de sus líneas.
+- **Precios e IVA:** los precios incluyen IVA 10 %.
 - **Descuentos:** se cargan en guaraníes por línea; no pueden ser negativos ni superar el subtotal.
+- **Líneas repetidas:** si un vinilo aparece en más de una línea, se agrupan sumando cantidades y
+  descuentos.
 - **Clientes:** solo los clientes activos pueden comprar.
 - **Integridad:** no se eliminan artistas o géneros con vinilos, ni clientes o vinilos con ventas;
   el sistema muestra un mensaje y sugiere marcarlos como inactivos. Las ventas no se modifican ni
@@ -123,8 +121,6 @@ erDiagram
     }
 ```
 
-**Relaciones:**
-
 - Un **artista** graba muchos **vinilos**; cada vinilo pertenece a un artista (1:N).
 - Un **género** clasifica muchos **vinilos** (1:N).
 - Un **cliente** realiza muchas **ventas** y un **usuario** registra muchas ventas (1:N).
@@ -132,15 +128,12 @@ erDiagram
   `detalle_ventas` resuelve la relación N:M entre ventas y vinilos, y guarda el precio unitario
   del momento de la venta para que un cambio de precio posterior no altere el historial.
 
-Las relaciones se definen con `ForeignKey` y `relationship()` de SQLAlchemy. En SQLite las claves
-foráneas se activan en cada conexión (`PRAGMA foreign_keys=ON`, en `app/database.py`).
-
 ## 5. Arquitectura
 
 El proyecto separa presentación, lógica de negocio y acceso a datos:
 
 ```text
-Navegador → routes/ (Blueprints) → services/ (validaciones y reglas) → DAOs/ (consultas) → models/ → base de datos
+Navegador → routes → services → DAOs → models → base de datos
                 ↓
           templates/ (Jinja2 + Bootstrap)
 ```

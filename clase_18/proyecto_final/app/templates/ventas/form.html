@@ -1,24 +1,23 @@
 {% extends "base.html" %}
 {% block titulo %}Nueva venta{% endblock %}
 
-{# Una fila de ítem; se usa para las filas enviadas y como molde para las nuevas #}
-{% macro fila(item) %}
-<tr class="item">
+{% macro fila(linea) %}
+<tr class="linea">
   <td>
     <select class="form-select" name="id_vinilo" aria-label="Vinilo" required>
       <option value="">Seleccione un vinilo</option>
       {% for v in vinilos %}
       <option value="{{ v.id_vinilo }}" data-precio="{{ v.precio_venta|int }}" data-stock="{{ v.stock }}"
-              {{ "selected" if v.id_vinilo|string == item.id_vinilo|string }}>
+              {{ "selected" if v.id_vinilo|string == linea.id_vinilo|string }}>
         {{ v.artista.nombre }} – {{ v.titulo }} ({{ v.condicion }}) · Gs. {{ v.precio_venta|gs }} · stock {{ v.stock }}
       </option>
       {% endfor %}
     </select>
   </td>
-  <td><input class="form-control" type="number" name="cantidad" min="1" value="{{ item.cantidad }}" aria-label="Cantidad" required></td>
-  <td><input class="form-control" type="number" name="descuento" min="0" value="{{ item.descuento }}" aria-label="Descuento"></td>
+  <td><input class="form-control" type="number" name="cantidad" min="1" value="{{ linea.cantidad }}" aria-label="Cantidad" required></td>
+  <td><input class="form-control" type="number" name="descuento" min="0" value="{{ linea.descuento }}" aria-label="Descuento"></td>
   <td class="text-end total-linea">0</td>
-  <td><button type="button" class="btn btn-sm btn-outline-danger quitar" aria-label="Quitar ítem">Quitar</button></td>
+  <td><button type="button" class="btn btn-sm btn-outline-danger quitar" aria-label="Quitar línea">Quitar</button></td>
 </tr>
 {% endmacro %}
 
@@ -30,9 +29,9 @@
     <label class="form-label" for="id_cliente">Cliente</label>
     <select class="form-select" id="id_cliente" name="id_cliente" required>
       <option value="">Seleccione un cliente</option>
-      {% for cl in clientes %}
-      <option value="{{ cl.id_cliente }}" {{ "selected" if cl.id_cliente|string == datos.id_cliente|string }}>
-        {{ cl.nombre_completo }} ({{ cl.documento }})
+      {% for c in clientes %}
+      <option value="{{ c.id_cliente }}" {{ "selected" if c.id_cliente|string == venta.id_cliente|string }}>
+        {{ c.nombre_completo }} ({{ c.documento }})
       </option>
       {% endfor %}
     </select>
@@ -45,13 +44,13 @@
         <tr><th>Vinilo</th><th style="width: 8rem">Cantidad</th><th style="width: 10rem">Descuento (Gs.)</th>
             <th class="text-end" style="width: 10rem">Total (Gs.)</th><th style="width: 5rem"></th></tr>
       </thead>
-      <tbody id="items">
-        {% for item in datos["items"] %}{{ fila(item) }}{% endfor %}
+      <tbody id="lineas">
+        {% for linea in venta.lineas %}{{ fila(linea) }}{% endfor %}
       </tbody>
       <tfoot>
         <tr>
           <td colspan="3">
-            <button type="button" class="btn btn-sm btn-outline-primary" id="agregar">Agregar ítem</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="agregar">Agregar vinilo</button>
           </td>
           <th class="text-end">Gs. <span id="total">0</span></th><td></td>
         </tr>
@@ -69,12 +68,12 @@
 <template id="molde">{{ fila({"cantidad": 1, "descuento": 0}) }}</template>
 
 <script>
-  const items = document.getElementById("items");
+  const lineas = document.getElementById("lineas");
   const formato = (n) => n.toLocaleString("es-PY");
 
   function recalcular() {
     let total = 0;
-    for (const fila of items.querySelectorAll(".item")) {
+    for (const fila of lineas.querySelectorAll(".linea")) {
       const opcion = fila.querySelector("select").selectedOptions[0];
       const precio = Number(opcion?.dataset.precio || 0);
       const cantidad = Number(fila.querySelector("[name=cantidad]").value || 0);
@@ -87,19 +86,18 @@
   }
 
   document.getElementById("agregar").addEventListener("click", () => {
-    items.append(document.getElementById("molde").content.cloneNode(true));
+    lineas.append(document.getElementById("molde").content.cloneNode(true));
     recalcular();
   });
 
-  items.addEventListener("click", (evento) => {
-    // Siempre queda al menos una fila
-    if (evento.target.matches(".quitar") && items.children.length > 1) {
+  lineas.addEventListener("click", (evento) => {
+    if (evento.target.matches(".quitar") && lineas.children.length > 1) {
       evento.target.closest("tr").remove();
       recalcular();
     }
   });
 
-  items.addEventListener("input", recalcular);
+  lineas.addEventListener("input", recalcular);
   recalcular();
 </script>
 {% endblock %}

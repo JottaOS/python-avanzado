@@ -13,7 +13,6 @@ class GeneroDAO:
         return self.db.execute(stmt).scalars().all()
 
     def listar_con_cantidad(self, filtro: str = ""):
-        """Devuelve tuplas (genero, cantidad de vinilos)."""
         stmt = (
             select(Genero, func.count(Vinilo.id_vinilo))
             .outerjoin(Vinilo, Vinilo.id_genero == Genero.id_genero)
@@ -31,10 +30,6 @@ class GeneroDAO:
     def obtener_por_nombre(self, nombre: str):
         stmt = select(Genero).where(func.lower(Genero.nombre) == nombre.lower())
         return self.db.execute(stmt).scalar_one_or_none()
-
-    def contar_vinilos(self, id_genero: int) -> int:
-        stmt = select(func.count()).where(Vinilo.id_genero == id_genero)
-        return self.db.execute(stmt).scalar_one()
 
     def crear(self, genero: Genero):
         self.db.add(genero)
