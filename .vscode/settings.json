@@ -1,9 +1,26 @@
 {
+    // Intérprete: el .venv que gestiona uv
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    // Pylance
+    "python.analysis.typeCheckingMode": "basic",
+    "python.analysis.exclude": [
+        "**/recursos",
+        "**/.venv",
+        "**/__pycache__"
+    ],
+    // Ruff: usa la configuración de pyproject.toml ([tool.ruff])
+    "ruff.configurationPreference": "filesystemFirst",
+    "ruff.importStrategy": "fromEnvironment",
     "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
         "editor.formatOnSave": true,
         "editor.codeActionsOnSave": {
-            "source.fixAll": "explicit",
-            "source.organizeImports": "explicit"
-        },
-    }
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+        }
+    },
+    // Tests con pytest
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false
 }
