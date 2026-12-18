@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Géneros{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Géneros</h1>
+  <a class="btn btn-primary" href="{{ url_for('generos.nuevo') }}">Nuevo género</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Nombre del género" aria-label="Buscar">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary">Buscar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('generos.lista') }}">Limpiar</a>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr><th>Nombre</th><th class="text-end">Vinilos</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for g, cantidad in generos %}
+      <tr>
+        <td>{{ g.nombre }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('vinilos.lista', id_genero=g.id_genero) }}">{{ cantidad }}</a>
+        </td>
+        <td class="text-nowrap text-end">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('generos.editar', id_genero=g.id_genero) }}">Editar</a>
+          <form class="d-inline" method="post" action="{{ url_for('generos.eliminar', id_genero=g.id_genero) }}"
+                onsubmit="return confirm('¿Eliminar este género?')">
+            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="text-center text-secondary">Sin resultados</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
