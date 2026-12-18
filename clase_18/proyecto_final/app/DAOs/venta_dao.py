@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models import Cliente, DetalleVenta, Venta, Vinilo
@@ -39,6 +39,13 @@ class VentaDAO:
             stmt = stmt.where(Venta.fecha_venta <= hasta)
         stmt = stmt.order_by(Venta.fecha_venta.desc(), Venta.id_venta.desc())
         return self.db.execute(stmt).scalars().all()
+
+    def resumen_del_dia(self, fecha: date):
+        """Devuelve (cantidad de ventas, total vendido) de una fecha."""
+        stmt = select(func.count(), func.coalesce(func.sum(Venta.total), 0)).where(
+            Venta.fecha_venta == fecha
+        )
+        return self.db.execute(stmt).one()
 
     def obtener_con_detalles(self, id_venta: int):
         # Carga todo lo que muestra el detalle antes de que se cierre la sesión

@@ -24,6 +24,12 @@ def page_not_found(e):
     return render_template("404.html"), 404
 
 
+@app.errorhandler(405)
+def metodo_no_permitido(error):
+    mensaje = "La operación no está permitida para esta dirección."
+    return render_template("error.html", mensaje=mensaje), 405
+
+
 @app.errorhandler(OperationalError)
 def base_no_disponible(error):
     app.logger.error("Error de base de datos", exc_info=error)

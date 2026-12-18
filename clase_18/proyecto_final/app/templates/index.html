@@ -1,9 +1,44 @@
 {% extends "base.html" %}
 {% block contenido %}
 <h1 class="mb-4">Sistema de gestión de vinilos</h1>
+
+<div class="row g-3 mb-4">
+  {% for endpoint, nombre in [("ventas.nueva", "Nueva venta"), ("ventas.lista", "Ventas"), ("vinilos.lista", "Vinilos"),
+                              ("clientes.lista", "Clientes"), ("artistas.lista", "Artistas"), ("generos.lista", "Géneros")] %}
+  <div class="col-6 col-md-4 col-lg-2">
+    <a class="btn {{ 'btn-primary' if loop.first else 'btn-outline-primary' }} w-100 py-4" href="{{ url_for(endpoint) }}">{{ nombre }}</a>
+  </div>
+  {% endfor %}
+</div>
+
 <div class="row g-3">
-  <div class="col-12 col-md-4">
-    <a class="btn btn-primary w-100 py-4" href="{{ url_for('vinilos.lista') }}">Vinilos</a>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-secondary">Ventas de hoy</h2>
+        <p class="display-6 mb-1">{{ ventas_hoy }}</p>
+        <p class="mb-0">Total: Gs. {{ total_hoy|gs }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-secondary">Vinilos activos con stock bajo (≤ {{ limite_stock_bajo }})</h2>
+        {% if stock_bajo %}
+        <ul class="list-group list-group-flush">
+          {% for v in stock_bajo %}
+          <li class="list-group-item d-flex justify-content-between">
+            <a href="{{ url_for('vinilos.editar', id_vinilo=v.id_vinilo) }}">{{ v.artista.nombre }} – {{ v.titulo }}</a>
+            <span class="badge {{ 'text-bg-danger' if v.stock == 0 else 'text-bg-warning' }}">{{ v.stock }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mb-0">No hay vinilos con stock bajo.</p>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

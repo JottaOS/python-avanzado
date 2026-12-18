@@ -3,7 +3,8 @@
 from os import getenv
 
 from app.database import Base, SessionLocal, engine
-from app.models import Artista, Cliente, Genero, Usuario, Vinilo
+from app.models import Artista, Cliente, Genero, Usuario, Venta, Vinilo
+from app.services.venta_service import VentaService
 from sqlalchemy import select
 from werkzeug.security import generate_password_hash
 
@@ -67,7 +68,40 @@ def cargar_datos_ejemplo(db):
                 telefono="0981000000",
                 direccion="Av. España 123",
             ),
+            Cliente(
+                nombre_completo="Carlos Benítez",
+                documento="7654321",
+                email="carlos@example.com",
+                telefono="0971000000",
+                direccion="Mcal. López 456",
+            ),
         ]
+    )
+
+
+def cargar_ventas_ejemplo():
+    """Registra ventas con el mismo servicio que usa la web (descuenta stock)."""
+    with SessionLocal() as db:
+        if db.scalars(select(Venta)).first():
+            return
+        usuario = db.scalars(select(Usuario)).first()
+        ana = db.scalars(select(Cliente).where(Cliente.documento == "1234567")).first()
+        vinilos = {v.titulo: v.id_vinilo for v in db.scalars(select(Vinilo))}
+    if not ana or "Kind of Blue" not in vinilos:
+        return
+    VentaService().registrar_venta(
+        usuario.id_usuario,
+        {
+            "id_cliente": ana.id_cliente,
+            "items": [
+                {"id_vinilo": vinilos["The Dark Side of the Moon"], "cantidad": 1},
+                {
+                    "id_vinilo": vinilos["Kind of Blue"],
+                    "cantidad": 1,
+                    "descuento": 20000,
+                },
+            ],
+        },
     )
 
 
@@ -76,4 +110,5 @@ if __name__ == "__main__":
     with SessionLocal.begin() as db:
         crear_usuario_inicial(db)
         cargar_datos_ejemplo(db)
+    cargar_ventas_ejemplo()
     print("Base de datos lista.")

@@ -51,6 +51,15 @@ class ViniloDAO:
         )
         return self.db.execute(stmt).scalars().all()
 
+    def listar_stock_bajo(self, limite: int):
+        stmt = (
+            select(Vinilo)
+            .options(joinedload(Vinilo.artista))
+            .where(Vinilo.estado.is_(True), Vinilo.stock <= limite)
+            .order_by(Vinilo.stock, Vinilo.titulo)
+        )
+        return self.db.execute(stmt).scalars().all()
+
     def crear(self, vinilo: Vinilo):
         self.db.add(vinilo)
         self.db.commit()

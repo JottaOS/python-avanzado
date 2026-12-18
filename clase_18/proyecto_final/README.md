@@ -45,14 +45,21 @@ erDiagram
     VINILO ||--o{ DETALLE_VENTA : aparece
 ```
 
-## Estado
+## Funcionalidades
 
-- [x] Modelos y relaciones
-- [x] Inicio y cierre de sesión
-- [x] Vinilos: CRUD, búsqueda y filtros
-- [ ] Géneros: CRUD
-- [ ] Artistas: CRUD
-- [ ] Clientes: CRUD y búsqueda
-- [ ] Ventas: registro con descuento de stock, listado y detalle
-- [ ] Informe técnico
-- [ ] Fuentes utilizadas
+- Inicio y cierre de sesión; todas las páginas exigen sesión iniciada.
+- Inicio con ventas del día y vinilos con stock bajo.
+- Vinilos, artistas, géneros y clientes: alta, consulta, modificación, baja y búsqueda.
+- Ventas: registro, listado con filtros por cliente y fechas, y detalle.
+
+### Reglas de negocio
+
+- Los precios incluyen IVA 10 %: el IVA de cada línea es `(subtotal − descuento) / 11`.
+- El descuento se carga en guaraníes por línea y no puede superar el subtotal de la línea.
+- Solo se venden vinilos activos, a clientes activos y sin superar el stock. La venta y el
+  descuento de stock se guardan en una única transacción: si algo falla, no se guarda nada.
+- Las ventas no se modifican ni se eliminan.
+- No se pueden eliminar artistas, géneros, clientes ni vinilos que estén en uso; los clientes y
+  vinilos se pueden marcar como inactivos.
+
+El informe técnico está en [INFORME.md](INFORME.md).
