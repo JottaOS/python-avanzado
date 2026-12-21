@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Iniciar sesión{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-4">Iniciar sesión</h1>
+
+        <form method="post" action="{{ url_for('login') }}">
+          <div class="mb-3">
+            <label for="correo" class="form-label">Correo</label>
+            <input type="email" class="form-control" id="correo" name="correo" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+        </form>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+          ¿No tenés cuenta?
+          <a href="{{ url_for('crear_cuenta') }}">Crear cuenta</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

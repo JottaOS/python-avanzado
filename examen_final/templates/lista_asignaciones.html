@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Asignaciones del {{ fecha_seleccionada.strftime('%d/%m/%Y') }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Asignaciones de laboratorios</h1>
+    <p class="text-muted mb-2">Actividades programadas para el día seleccionado.</p>
+    {% if session.get('usuario_id') %}
+    <a href="{{ url_for('nueva_asignacion', fecha=fecha_seleccionada) }}" class="btn btn-primary btn-sm">+ Nueva asignación</a>
+    {% endif %}
+  </div>
+
+  <form method="get" action="{{ url_for('lista_asignaciones') }}" class="d-flex align-items-end gap-2">
+    <button type="button" class="btn btn-outline-secondary" onclick="moverDia(-1)" aria-label="Día anterior">&laquo;</button>
+    <div>
+      <label for="fecha" class="form-label small mb-1">Día</label>
+      <input type="date" class="form-control" id="fecha" name="fecha" value="{{ fecha_seleccionada }}" onchange="this.form.submit()">
+    </div>
+    <button type="button" class="btn btn-outline-secondary" onclick="moverDia(1)" aria-label="Día siguiente">&raquo;</button>
+  </form>
+</div>
+
+<div class="card shadow-sm">
+  {% if asignaciones %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Horario</th>
+          <th>Laboratorio</th>
+          <th>Actividad</th>
+          <th>Tipo</th>
+          <th>Docente</th>
+          <th class="text-end">Estudiantes</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in asignaciones %}
+        <tr>
+          <td class="text-nowrap">{{ a.hora_inicio.strftime('%H:%M') }} – {{ a.hora_fin.strftime('%H:%M') }}</td>
+          <td>{{ a.laboratorio.nombre }}</td>
+          <td>{{ a.titulo }}</td>
+          <td><span class="badge text-bg-info">{{ a.tipo_actividad.nombre }}</span></td>
+          <td>{{ a.usuario.nombre }}</td>
+          <td class="text-end">{{ a.cantidad_estudiantes }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('detalle_asignacion', id=a.id) }}" class="btn btn-sm btn-outline-primary">Ver detalle</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-center text-muted py-5">
+    No hay asignaciones para el {{ fecha_seleccionada.strftime('%d/%m/%Y') }}.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Mueve el selector un día hacia adelante o atrás y recarga la lista.
+  function moverDia(delta) {
+    const input = document.getElementById('fecha');
+    const d = input.value ? new Date(input.value + 'T00:00:00') : new Date();
+    d.setDate(d.getDate() + delta);
+    const anio = d.getFullYear();
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    const dia = String(d.getDate()).padStart(2, '0');
+    input.value = anio + '-' + mes + '-' + dia;
+    input.form.submit();
+  }
+</script>
+{% endblock %}

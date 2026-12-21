@@ -1,0 +1,92 @@
+EXAMEN FINAL PRÁCTICO - INFO-355 PROGRAMACIÓN ORIENTADA A OBJETOS AVANZADA - PYTHON
+Puntaje total: 80 puntos | Duración: [2 horas 30 minutos]
+
+SISTEMA DE GESTIÓN DE LABORATORIOS DE LA UNIVERSIDAD
+
+CONTEXTO
+La facultad necesita controlar qué laboratorio se utiliza en cada momento y para qué actividad: clases, talleres, exámenes u otras. Desarrollar una aplicación web con Flask, conectada a una base de datos MySQL (XAMPP), que permita gestionar laboratorios y asignarlos a actividades, con acceso mediante cuenta de usuario y login.
+
+MATERIAL PROVISTO
+ENLACE AL MATERIAL CON LOS ARCHIVOS BASE
+- Carpeta templates con las plantillas HTML ya elaboradas (Jinja2 y Bootstrap): base, login, crear_cuenta, lista_asignaciones, nueva_asignacion y detalle_asignacion. No deben modificarse.
+- Archivos base vacíos para empezar a trabajar. Se pueden modificar.
+
+ENTIDADES MÍNIMAS
+- Usuario: id, nombre, correo, password_hash, rol (admin o docente).
+- Laboratorio: id, nombre, capacidad, equipamiento, estado (activo o mantenimiento).
+- TipoActividad: id, nombre (clase, taller, examen, etc.).
+- Asignacion: id, laboratorio, usuario, tipo de actividad, título, fecha, hora de inicio, hora de fin, cantidad de estudiantes.
+
+GUÍA DE INTEGRACIÓN DE LOS TEMPLATES
+Los templates usan url_for() con el nombre de la función de cada ruta. Si la función tiene otro nombre, el template falla. No se modifican los templates: el código debe adaptarse a esta guía.
+
+RUTAS A IMPLEMENTAR (nombre de la función - URL sugerida - métodos - template)
+- login - /login - GET, POST - login.html
+- crear_cuenta - /crear-cuenta - GET, POST - crear_cuenta.html
+- logout - /logout - GET - redirige a login
+- lista_asignaciones - /asignaciones - GET - lista_asignaciones.html
+- nueva_asignacion - /asignaciones/nueva - GET, POST - nueva_asignacion.html
+- detalle_asignacion - /asignaciones/<int:id> - GET - detalle_asignacion.html
+- cancelar_asignacion - /asignaciones/<int:id>/cancelar - POST - redirige a lista_asignaciones
+
+CAMPOS DE LOS FORMULARIOS (atributo name)
+- login (POST): correo, password
+- crear_cuenta (POST): nombre, correo, password, confirmar_password
+- nueva_asignacion (POST): laboratorio_id, tipo_actividad_id, titulo, fecha, hora_inicio, hora_fin, cantidad_estudiantes. El usuario no se envía en el formulario: sale de la sesión. El parámetro opcional fecha de la URL (/asignaciones/nueva?fecha=AAAA-MM-DD) solo precarga el campo fecha.
+- lista_asignaciones (GET): parámetro de URL fecha con formato AAAA-MM-DD. Si no viene, usar el día de hoy.
+
+VARIABLES QUE CADA TEMPLATE ESPERA RECIBIR
+- lista_asignaciones.html: fecha_seleccionada (objeto datetime.date, no un string) y asignaciones (lista de objetos Asignacion de ese día, ordenada por hora de inicio).
+- nueva_asignacion.html: laboratorios (lista de objetos Laboratorio) y tipos_actividad (lista de objetos TipoActividad). Si hay un error de validación, volver a mostrar el template con render_template (los datos ingresados se conservan solos) y un mensaje de error.
+- detalle_asignacion.html: asignacion (un objeto Asignacion).
+- login.html y crear_cuenta.html: ninguna variable.
+
+ATRIBUTOS QUE LOS TEMPLATES LEEN DE LOS MODELOS
+- Asignacion: id (int), titulo (str), fecha (Date), hora_inicio y hora_fin (Time), cantidad_estudiantes (int), usuario_id (int), y las relaciones usuario (con nombre), laboratorio (con nombre, capacidad y equipamiento) y tipo_actividad (con nombre). Los nombres de las relaciones deben coincidir exactamente.
+- Laboratorio: id, nombre, capacidad, estado.
+- TipoActividad: id, nombre.
+
+IMPORTANTE
+Ocultar un botón en el template según el rol no es seguridad. Las rutas deben verificar la sesión y los permisos en el servidor.
+
+CONSIGNAS
+
+PARTE 1 - MODELO Y ORM (12 puntos)
+- Crear los 4 modelos con SQLAlchemy, con sus claves foráneas y relaciones. Los nombres de las relaciones y los tipos de datos (Date y Time para fecha y horas) deben ser compatibles con los templates provistos. Implementar una fucnión para convertir en diccionario los modelos.
+- Nombre de la base de datos: laboratorio_final_2026
+- Borrar las tablas si ya existen
+- Generar las tablas en MySQL.
+- Cargar datos de prueba: al menos 4 laboratorios (uno de ellos en mantenimiento), 3 tipos de actividad, un usuario admin (con contraseña admin) y un usuario docente (con la contraseña ya hasheada).
+
+PARTE 2 - CUENTAS Y AUTENTICACIÓN (15 puntos)
+- Implementar crear cuenta, login y logout con sesión. Al iniciar sesión se deben guardar en la sesión el id, el nombre y el rol del usuario.
+- Las cuentas creadas desde el formulario de registro tienen siempre el rol docente. El rol admin solo puede existir desde los datos de prueba.
+- Validar el registro: campos obligatorios, correo no repetido y coincidencia de las contraseñas.
+- Guardar y verificar las contraseñas utilizando hash. No se admiten contraseñas en texto plano.
+- El mensaje de error del login no debe indicar si falló el correo o la contraseña.
+
+PARTE 3 - API REST DE LABORATORIOS (16 puntos)
+- CRUD completo de laboratorios (listar, consultar por id, crear, modificar, eliminar) con respuestas JSON y los códigos HTTP correctos (200, 201, 400, 404, etc.).
+- Solo el rol admin puede crear, modificar o eliminar. Cualquier usuario autenticado puede consultar.
+- Las respuestas JSON no deben exponer datos sensibles.
+
+PARTE 4 - ASIGNACIONES Y REGLAS DE NEGOCIO (15 puntos)
+- Implementar el registro de una asignación de laboratorio a una actividad, tanto desde el formulario web (nueva_asignacion) como mediante la API (POST /asignaciones con JSON).
+- Aplicar una regla de negocio que considere necesaria para que el sistema sea consistente, en ambos caminos. Ante cada violación, responder con el código HTTP y mensaje adecuados (API) o con un mensaje claro al usuario (formulario). Levantar las excepciones adecuadas.
+- Implementar la cancelación de una asignación: un docente solo puede cancelar sus propias asignaciones; el admin puede cancelar cualquiera. La verificación debe hacerse en el servidor.
+
+PARTE 5 - INTEGRACIÓN DE TEMPLATES (14 puntos)
+- Conectar los templates provistos con sus rutas: login, crear cuenta, lista de asignaciones por día (con selector de fecha), nueva asignación y detalle de asignación.
+- Respetar los nombres de endpoints, los campos de formulario y las variables.
+- Validar los datos de los formularios y mostrar mensajes al usuario.
+
+PARTE 6 - CALIDAD Y ENTREGA (8 puntos)
+- SECRET_KEY y credenciales de la base de datos en variables de entorno, nunca en el código. Pueden proveer un archivo .env para modificar con mis credenciales al corregir
+- Al menos una prueba con pytest o unittest que verifique una de las reglas de negocio implementadas.
+- La aplicación debe ejecutarse correctamente en el equipo local, solamente modificando la cadena de conexión de base de datos.
+
+CRITERIOS DE EVALUACIÓN
+Cada parte se califica según el funcionamiento, la corrección y la claridad del código. Se descontará puntaje por: contraseñas sin hash, SECRET_KEY o credenciales en el código, rutas de escritura sin protección, permisos verificados solo en el template y no en el servidor, y respuestas que expongan password_hash.
+
+ENTREGA
+Subir a esta actividad un archivo .zip con el código completo del proyecto (sin la carpeta del entorno virtual). La entrega debe realizarse antes de que finalice el tiempo del examen.
